@@ -1,4 +1,4 @@
-import { isPair, isScalar, parseDocument, stringify, visit, type Document, type Node } from "yaml";
+import { isMap, isPair, isScalar, parseDocument, stringify, visit, type Document, type Node, type Pair } from "yaml";
 
 export interface YamlPointerDefinition {
   name: string;
@@ -17,6 +17,29 @@ function copyAliasComment(alias: Node, replacement: Node): void {
   if (alias.spaceBefore != null) replacement.spaceBefore = alias.spaceBefore;
 }
 
+function pairKeyValue(pair: Pair): unknown {
+  return isScalar(pair.key) ? pair.key.value : pair.key;
+}
+
+function isPasswordPairValue(pair: Pair, alias: Node): boolean {
+  return pair.value === alias && pairKeyValue(pair) === "password";
+}
+
+// anytls/http/socks/mixed listeners keep per-user passwords as map values under `users`.
+function isUsersPasswordValue(path: readonly (Document | Node | Pair)[], alias: Node): boolean {
+  const parent = path[path.length - 1];
+  const container = path[path.length - 2];
+  const owner = path[path.length - 3];
+  return (
+    isPair(parent) &&
+    parent.value === alias &&
+    isMap(container) &&
+    isPair(owner) &&
+    owner.value === container &&
+    pairKeyValue(owner) === "users"
+  );
+}
+
 export function expandYamlPointers(doc: Document, pointers: readonly YamlPointerDefinition[]): void {
   const globals = new Map(pointers.map((pointer) => [pointer.name, pointer.value]));
   visit(doc, {
@@ -29,9 +52,10 @@ export function expandYamlPointers(doc: Document, pointers: readonly YamlPointer
         return replacement;
       }
       const parent = path[path.length - 1];
-      const key = isPair(parent) ? parent.key : null;
-      if (key !== "password" && (!isScalar(key) || key.value !== "password")) {
-        throw new Error(`全局 YAML 密码指针「${alias.source}」只能作为 password 字段的值`);
+      const allowed =
+        (isPair(parent) && isPasswordPairValue(parent, alias)) || isUsersPasswordValue(path, alias);
+      if (!allowed) {
+        throw new Error(`全局 YAML 密码指针「${alias.source}」只能作为 password 字段或 users 映射中的密码值`);
       }
       if (!globals.has(alias.source)) throw new Error(`Unknown YAML pointer: ${alias.source}`);
       const replacement = doc.createNode(globals.get(alias.source)!, { aliasDuplicateObjects: false });

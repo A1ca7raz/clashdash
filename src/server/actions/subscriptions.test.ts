@@ -69,7 +69,7 @@ describe("subscription YAML action", () => {
     const rejected = await saveProviderSubscription(providerYaml("*endpoint"));
     expect(rejected.ok).toBe(false);
     if (rejected.ok) return;
-    expect(rejected.error).toContain("只能作为 password 字段的值");
+    expect(rejected.error).toContain("只能作为 password 字段或 users 映射中的密码值");
     expect(await db.$count(subscriptions)).toBe(0);
     expect(await db.select().from(pointerReferences)).toEqual([]);
 

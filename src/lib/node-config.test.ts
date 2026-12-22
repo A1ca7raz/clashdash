@@ -15,7 +15,7 @@ describe("manual node YAML config", () => {
     expect(() => parseManualNodeConfig("name: node\ntype: ss\npassword: *missing")).toThrow("Unknown YAML pointer");
     expect(() =>
       parseManualNodeConfig("name: node\ntype: ss\nserver: *nodeServer", [{ name: "nodeServer", value: "example.com" }]),
-    ).toThrow("只能作为 password 字段的值");
+    ).toThrow("只能作为 password 字段或 users 映射中的密码值");
     expect(() => parseManualNodeConfig("name: node")).toThrow("name 和 type");
   });
 });

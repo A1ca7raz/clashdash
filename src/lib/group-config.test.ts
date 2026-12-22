@@ -63,10 +63,10 @@ describe("group config YAML", () => {
   it("rejects global pointers outside password before validation", () => {
     expect(() =>
       parseGroupConfig("name: *groupName\ntype: select\noptions: {}\n", [{ name: "groupName", value: "Proxy" }]),
-    ).toThrow("只能作为 password 字段的值");
+    ).toThrow("只能作为 password 字段或 users 映射中的密码值");
     expect(() =>
       parseGroupConfig("name: Proxy\ntype: select\noptions: *groupOptions\n", [{ name: "groupOptions", value: "secret" }]),
-    ).toThrow("只能作为 password 字段的值");
+    ).toThrow("只能作为 password 字段或 users 映射中的密码值");
   });
 
   it("updates targeted sequences while preserving unrelated aliases", () => {

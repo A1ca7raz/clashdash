@@ -2,6 +2,7 @@
 
 import { yaml } from "@codemirror/lang-yaml";
 import dynamic from "next/dynamic";
+import { useTheme } from "next-themes";
 import type { KeyboardEvent } from "react";
 
 const CodeMirror = dynamic(() => import("@uiw/react-codemirror"), {
@@ -30,11 +31,13 @@ export function YamlEditor({
     event.preventDefault();
     onSubmit();
   };
+  const { resolvedTheme } = useTheme();
   return (
     <div className="overflow-hidden rounded-lg border text-[13px]" onKeyDown={handleKeyDown}>
       <CodeMirror
         value={value}
         height={height}
+        theme={resolvedTheme === "dark" ? "dark" : "light"}
         extensions={extensions}
         onChange={onChange}
         readOnly={readOnly}

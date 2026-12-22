@@ -70,7 +70,7 @@ describe("rule provider YAML config", () => {
       parseRuleProviderConfig("name: remote\ntype: http\nbehavior: domain\nurl: *endpoint\n", [
         { name: "endpoint", value: "https://example.com/rules.yaml" },
       ]),
-    ).toThrow("只能作为 password 字段的值");
+    ).toThrow("只能作为 password 字段或 users 映射中的密码值");
   });
 
   it("rejects empty inline payload and unsupported provider types", () => {

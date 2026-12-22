@@ -52,12 +52,19 @@ describe("listener YAML config", () => {
     });
     expect(() =>
       parseListenerConfig("name: work\ntype: mixed\nport: 7891\nproxy: *route\n", [{ name: "route", value: "Proxy" }]),
-    ).toThrow("只能作为 password 字段的值");
+    ).toThrow("只能作为 password 字段或 users 映射中的密码值");
 
     const updated = updateListenerYaml(yaml, { name: "copy", proxy: "Other" });
     expect(updated).toContain("name: copy");
     expect(updated).toContain("proxy: Other");
     expect(updated).toContain("password: *password");
+  });
+
+  it("expands password pointers in anytls users map", () => {
+    const yaml = "name: in-anytls\ntype: anytls\nport: 8443\nusers:\n  alice: *password\n  bob: fixed\n";
+    expect(parseListenerConfig(yaml, [{ name: "password", value: "secret" }])).toMatchObject({
+      options: { users: { alice: "secret", bob: "fixed" } },
+    });
   });
 
   it("rejects invalid YAML and non-map roots", () => {

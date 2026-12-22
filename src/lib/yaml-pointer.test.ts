@@ -27,14 +27,28 @@ describe("YAML pointers", () => {
     "rejects a global pointer used as the %s value",
     (field) => {
       expect(() => expand(`${field}: *global\n`, { global: "secret" })).toThrow(
-        "全局 YAML 密码指针「global」只能作为 password 字段的值",
+        "全局 YAML 密码指针「global」只能作为 password 字段或 users 映射中的密码值",
       );
-      expect(() => expand(`${field}: *missing\n`, {})).toThrow("只能作为 password 字段的值");
+      expect(() => expand(`${field}: *missing\n`, {})).toThrow("只能作为 password 字段或 users 映射中的密码值");
+    },
+  );
+
+  it("expands a global pointer as a users map password value", () => {
+    const doc = expand("users:\n  alice: *global\n  bob: other\n", { global: "secret" });
+    expect(doc.toJS()).toEqual({ users: { alice: "secret", bob: "other" } });
+  });
+
+  it.each(["users: [*global]\n", "users:\n  alice: [*global]\n", "users:\n  nested:\n    alice: *global\n"])(
+    "rejects a global pointer not used as a direct users map value: %s",
+    (text) => {
+      expect(() => expand(text, { global: "secret" })).toThrow("只能作为 password 字段或 users 映射中的密码值");
     },
   );
 
   it("rejects global pointers nested below a password field", () => {
-    expect(() => expand("password: [*global]\n", { global: "secret" })).toThrow("只能作为 password 字段的值");
+    expect(() => expand("password: [*global]\n", { global: "secret" })).toThrow(
+      "只能作为 password 字段或 users 映射中的密码值",
+    );
   });
 
   it("prefers local anchors on any field and preserves comments", () => {

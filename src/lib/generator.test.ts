@@ -460,7 +460,7 @@ password: *ruleProviderPassword
         pointers: [{ name: "port", value: "7891" }],
       }),
     );
-    expect(result.errors.join("\n")).toContain("只能作为 password 字段的值");
+    expect(result.errors.join("\n")).toContain("只能作为 password 字段或 users 映射中的密码值");
   });
 
   it("reports group subscription names that are absent from the profile", () => {

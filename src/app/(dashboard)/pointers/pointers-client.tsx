@@ -27,7 +27,7 @@ export function PointersClient({ pointers, usage }: { pointers: Pointer[]; usage
         description={
           <>
             使用 <code>password: *shared-password</code> 引用字符串密码；密码指针全局跨方案共享，只能作为 password
-            字段的值，服务端展开后最终配置不包含别名。
+            字段的值或 users 映射（如 anytls 监听器）中的密码值，服务端展开后最终配置不包含别名。
           </>
         }
         actions={
